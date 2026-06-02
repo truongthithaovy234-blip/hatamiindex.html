@@ -1,0 +1,501 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinese Pronunciation Practice</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --bg:#FFE5EC;
+    --card:#FFFFFF;
+    --pink:#FF8FAB;
+    --darkPink:#FB6F92;
+    --blue:#B3E5FC;
+    --green:#79D70F;
+    --text:#4A4A4A;
+}
+
+*{
+    box-sizing:border-box;
+    font-family:'Quicksand',sans-serif;
+}
+
+body{
+    background:var(--bg);
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:600px;
+    background:white;
+    border-radius:30px;
+    padding:30px;
+    box-shadow:0 10px 25px rgba(251,111,146,.25);
+    text-align:center;
+}
+
+h1{
+    font-family:'Fredoka One',cursive;
+    color:var(--darkPink);
+    margin-top:0;
+}
+
+.badge{
+    display:inline-block;
+    background:var(--blue);
+    color:#2196F3;
+    padding:8px 15px;
+    border-radius:20px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.card{
+    background:#FFF0F5;
+    border:3px dashed var(--pink);
+    border-radius:20px;
+    padding:25px;
+}
+
+.word{
+    font-size:48px;
+    color:var(--darkPink);
+    font-weight:bold;
+}
+
+.pinyin{
+    font-size:24px;
+    color:#666;
+    margin-top:8px;
+}
+
+.meaning{
+    font-size:20px;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.example{
+    margin-top:15px;
+    color:#666;
+    font-style:italic;
+}
+
+.listen-btn{
+    margin-top:15px;
+    border:none;
+    background:var(--pink);
+    color:white;
+    font-size:18px;
+    padding:12px 20px;
+    border-radius:15px;
+    cursor:pointer;
+}
+
+.nav{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.btn{
+    border:none;
+    background:var(--pink);
+    color:white;
+    padding:10px 20px;
+    border-radius:15px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.mic{
+    margin-top:25px;
+}
+
+.mic-btn{
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    border:5px solid var(--pink);
+    background:white;
+    cursor:pointer;
+    font-size:40px;
+}
+
+.recording{
+    animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.08);}
+    100%{transform:scale(1);}
+}
+
+.status{
+    margin-top:10px;
+    font-weight:bold;
+}
+
+.result{
+    margin-top:20px;
+    display:none;
+    background:#f5f5f5;
+    padding:15px;
+    border-radius:15px;
+}
+
+.score{
+    font-size:40px;
+    font-weight:bold;
+}
+
+.good{
+    color:var(--green);
+}
+
+.medium{
+    color:orange;
+}
+
+.bad{
+    color:var(--darkPink);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🇨🇳 Chinese Pronunciation Practice</h1>
+
+<div class="badge">
+HSK Basic Vocabulary
+</div>
+
+<div class="nav">
+<button class="btn" onclick="changeWord(-1)">⬅ Previous</button>
+
+<div id="progress">1/10</div>
+
+<button class="btn" onclick="changeWord(1)">Next ➡</button>
+</div>
+
+<div class="card">
+
+<div class="word" id="word"></div>
+
+<div class="pinyin" id="pinyin"></div>
+
+<div class="meaning" id="meaning"></div>
+
+<div class="example" id="example"></div>
+
+<button class="listen-btn" onclick="speakWord()">
+🔊 Listen
+</button>
+
+</div>
+
+<div class="mic">
+
+<button id="micBtn"
+class="mic-btn"
+onclick="toggleListening()">
+🎤
+</button>
+
+<div class="status" id="status">
+Press the microphone and pronounce the word.
+</div>
+
+</div>
+
+<div class="result" id="result">
+
+<p>You said:</p>
+
+<h3 id="spokenText"></h3>
+
+<div class="score" id="score"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const vocabulary=[
+
+{
+word:"老师",
+pinyin:"lǎoshī",
+meaning:"Giáo viên",
+example:"老师教我们汉语。"
+},
+
+{
+word:"学生",
+pinyin:"xuésheng",
+meaning:"Học sinh",
+example:"我是学生。"
+},
+
+{
+word:"学校",
+pinyin:"xuéxiào",
+meaning:"Trường học",
+example:"我去学校上课。"
+},
+
+{
+word:"教室",
+pinyin:"jiàoshì",
+meaning:"Lớp học",
+example:"我们在教室学习。"
+},
+
+{
+word:"书",
+pinyin:"shū",
+meaning:"Sách",
+example:"这是一本书。"
+},
+
+{
+word:"课本",
+pinyin:"kèběn",
+meaning:"Sách giáo khoa",
+example:"请打开课本。"
+},
+
+{
+word:"同学",
+pinyin:"tóngxué",
+meaning:"Bạn học",
+example:"他是我的同学。"
+},
+
+{
+word:"铅笔",
+pinyin:"qiānbǐ",
+meaning:"Bút chì",
+example:"我有一支铅笔。"
+},
+
+{
+word:"图书馆",
+pinyin:"túshūguǎn",
+meaning:"Thư viện",
+example:"图书馆很安静。"
+},
+
+{
+word:"作业",
+pinyin:"zuòyè",
+meaning:"Bài tập về nhà",
+example:"我要做作业。"
+}
+
+];
+
+let current=0;
+let recognition;
+let recording=false;
+
+function updateWord(){
+
+document.getElementById("word").innerText=
+vocabulary[current].word;
+
+document.getElementById("pinyin").innerText=
+"拼音: "+vocabulary[current].pinyin;
+
+document.getElementById("meaning").innerText=
+vocabulary[current].meaning;
+
+document.getElementById("example").innerText=
+vocabulary[current].example;
+
+document.getElementById("progress").innerText=
+`${current+1}/${vocabulary.length}`;
+
+document.getElementById("result").style.display="none";
+
+}
+
+function changeWord(direction){
+
+current+=direction;
+
+if(current<0) current=0;
+
+if(current>=vocabulary.length)
+current=vocabulary.length-1;
+
+updateWord();
+
+}
+
+function speakWord(){
+
+const utterance=
+new SpeechSynthesisUtterance(
+vocabulary[current].word
+);
+
+utterance.lang="zh-CN";
+utterance.rate=0.9;
+
+speechSynthesis.speak(utterance);
+
+}
+
+if(
+'webkitSpeechRecognition' in window ||
+'SpeechRecognition' in window
+){
+
+const SpeechRecognition=
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+recognition=
+new SpeechRecognition();
+
+recognition.lang='zh-CN';
+
+recognition.interimResults=false;
+
+recognition.onstart=()=>{
+
+recording=true;
+
+document.getElementById("micBtn")
+.classList.add("recording");
+
+document.getElementById("status")
+.innerText="🎤 Listening...";
+
+};
+
+recognition.onresult=(event)=>{
+
+const spoken=
+event.results[0][0].transcript;
+
+checkPronunciation(spoken);
+
+};
+
+recognition.onend=()=>{
+
+recording=false;
+
+document.getElementById("micBtn")
+.classList.remove("recording");
+
+};
+
+}
+
+function toggleListening(){
+
+if(!recognition) return;
+
+if(recording){
+recognition.stop();
+}else{
+recognition.start();
+}
+
+}
+
+function similarity(a,b){
+
+a=a.trim();
+b=b.trim();
+
+if(a===b) return 100;
+
+let same=0;
+
+for(let i=0;i<
+Math.min(a.length,b.length);i++){
+
+if(a[i]===b[i]) same++;
+
+}
+
+return Math.round(
+same/Math.max(a.length,b.length)*100
+);
+
+}
+
+function checkPronunciation(user){
+
+const target=
+vocabulary[current].word;
+
+const score=
+similarity(user,target);
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("spokenText")
+.innerText=user;
+
+const scoreEl=
+document.getElementById("score");
+
+scoreEl.innerText=score+"%";
+
+if(score>=70){
+
+scoreEl.className="score good";
+
+document.getElementById("status")
+.innerText="🎉 Excellent!";
+
+}
+else if(score>=40){
+
+scoreEl.className="score medium";
+
+document.getElementById("status")
+.innerText="👍 Good job!";
+
+}
+else{
+
+scoreEl.className="score bad";
+
+document.getElementById("status")
+.innerText="💪 Try again!";
+
+}
+
+}
+
+updateWord();
+
+</script>
+
+</body>
+</html>
+```
